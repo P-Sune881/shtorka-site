@@ -1426,7 +1426,7 @@ function initBusiness() {
     const btn = e.target.closest('[data-biz]');
     if (!btn) return;
     const b = BUSINESS[btn.dataset.biz];
-    openShowcase(b, { label: 'Что сделали', cta: 'Обсудить проект', stub: true,
+    openShowcase(b, { label: 'Что сделали', cta: 'Обсудить проект',
       msg: `Здравствуйте! Интересует оформление текстилем: ${b.tag.toLowerCase()}. Хочу обсудить проект.` });
   });
   $('#win-chips')?.addEventListener('click', (e) => {
