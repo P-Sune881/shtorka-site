@@ -1391,19 +1391,79 @@ async function detectWindowAI(photo) {
   return data.corners || null;
 }
 
+/* ---------- Просмотр фото целиком (06.12) ----------
+   Любая картинка с data-zoom открывается по клику во весь экран без обрезки.
+   Стрелки листают фото из той же группы (data-zoom-group), Esc / клик мимо — закрыть, на телефоне — свайп. */
+function initPhotoViewer() {
+  let dlg = null, list = [], idx = 0;
+  const build = () => {
+    dlg = document.createElement('dialog');
+    dlg.className = 'pv';
+    dlg.setAttribute('aria-label', 'Просмотр фото');
+    dlg.innerHTML = `
+      <figure class="pv__fig"><img class="pv__img" alt=""><figcaption class="pv__cap"></figcaption></figure>
+      <button class="pv__btn pv__close" type="button" aria-label="Закрыть">${icon('i-close')}</button>
+      <button class="pv__btn pv__nav pv__prev" type="button" aria-label="Предыдущее фото">${icon('i-arrow')}</button>
+      <button class="pv__btn pv__nav pv__next" type="button" aria-label="Следующее фото">${icon('i-arrow')}</button>
+      <span class="pv__count" aria-live="polite"></span>`;
+    document.body.append(dlg);
+    dlg.addEventListener('click', (e) => {
+      if (e.target.closest('.pv__prev')) return show(idx - 1);
+      if (e.target.closest('.pv__next')) return show(idx + 1);
+      if (!e.target.closest('.pv__img')) dlg.close();   // клик мимо фото или по крестику
+    });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(idx - 1);
+      if (e.key === 'ArrowRight') show(idx + 1);
+    });
+    let x0 = null;
+    dlg.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+    });
+  };
+  const show = (i) => {
+    if (!list.length) return;
+    idx = (i + list.length) % list.length;
+    const src = list[idx];
+    const img = $('.pv__img', dlg);
+    img.src = src.currentSrc || src.src;
+    img.alt = src.alt || '';
+    $('.pv__cap', dlg).textContent = src.alt || '';
+    $('.pv__count', dlg).textContent = list.length > 1 ? `${idx + 1} / ${list.length}` : '';
+    dlg.classList.toggle('pv--single', list.length < 2);
+  };
+  const open = (img) => {
+    if (!dlg) build();
+    const group = img.closest('[data-zoom-group]');
+    list = group ? $$('[data-zoom]', group) : [img];
+    show(list.indexOf(img));
+    if (!dlg.open) dlg.showModal();
+  };
+  document.addEventListener('click', (e) => {
+    const img = e.target.closest('img[data-zoom]');
+    if (img) open(img);
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('img[data-zoom]')) { e.preventDefault(); open(e.target); }
+  });
+}
+
 /* ---------- 8. Экран 4 — бизнес ---------- */
 // Окно с фото и описанием: общий шаблон для «Сложных окон» и кейсов «Для бизнеса»
 function openShowcase(item, { label, cta, msg, stub }) {
   // фото: { src, alt } — настоящий снимок; строка — серая заглушка с подписью. Первое — крупное сверху
   const ph = (p, i) => typeof p === 'string'
     ? `<div class="ph ${i === 2 ? 'ph--peach' : ''} show__ph show__ph--${i}" data-label="${p}"></div>`
-    : `<img class="show__ph show__ph--${i}" src="${p.src}" alt="${p.alt}" loading="lazy" decoding="async">`;
+    : `<img class="show__ph show__ph--${i}" src="${p.src}" alt="${p.alt}" loading="lazy" decoding="async" data-zoom tabindex="0" role="button" aria-label="Открыть фото целиком: ${p.alt}">`;
   $('#biz-body').innerHTML = `
     <span class="biz__tag">${item.tag}</span>
     <h2 class="biz__title" id="biz-title">${item.title}</h2>
     ${stub ? '<p class="todo">кейс-заглушка — заменить на реальный объект и фото</p>' : ''}
     <div class="show">
-      <div class="show__gallery">${item.photos.map(ph).join('')}</div>
+      <div class="show__gallery" data-zoom-group>${item.photos.map(ph).join('')}</div>
       <div class="show__text">
         <p class="biz__desc">${item.desc}</p>
         <h3 class="biz__h">${label}</h3>
@@ -1736,6 +1796,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initStrongMagnet();
   initTryon();
   initBusiness();
+  initPhotoViewer();
   initCases();
   initReviews();
   initGifts();

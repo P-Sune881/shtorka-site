@@ -2040,3 +2040,31 @@ html.cq-out .header__pill {
 /* Сложные окна и «Для бизнеса»: настоящие фото в окне (06.12). Первое — крупное сверху, остальные под ним */
 img.show__ph { display: block; width: 100%; height: auto; object-fit: cover; }
 .show__ph--1:last-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; } /* если фото два — второе тоже на всю ширину */
+
+/* Просмотр фото целиком (06.12): фото в окнах «Сложные окна» / «Для бизнеса» и в салоне открываются по клику без обрезки */
+img[data-zoom] { cursor: zoom-in; transition: filter .2s ease, transform .2s ease; }
+img[data-zoom]:hover { filter: brightness(1.05); }
+img[data-zoom]:focus-visible { outline: 3px solid var(--accent, #2E7D74); outline-offset: 3px; }
+.pv { border: 0; padding: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: rgba(14,18,17,.985); color: #fff; overflow: hidden; }
+.pv::backdrop { background: rgba(14,18,17,.6); }
+.pv[open] { display: flex; align-items: center; justify-content: center; animation: pv-in .2s ease; }
+@keyframes pv-in { from { opacity: 0; } to { opacity: 1; } }
+.pv__fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 92vw; }
+.pv__img { display: block; max-width: 92vw; max-height: calc(100dvh - 120px); width: auto; height: auto; object-fit: contain; border-radius: 12px; box-shadow: 0 20px 60px -20px rgba(0,0,0,.7); }
+.pv__cap { font-size: .95rem; line-height: 1.35; color: rgba(255,255,255,.82); text-align: center; max-width: 60ch; }
+.pv__btn { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; transition: background .2s ease; }
+.pv__btn:hover { background: rgba(255,255,255,.26); }
+.pv__btn .ico { width: 22px; height: 22px; }
+.pv__close { top: 16px; right: 16px; }
+.pv__nav { top: 50%; transform: translateY(-50%); }
+.pv__prev { left: 16px; }
+.pv__prev .ico { transform: rotate(180deg); }
+.pv__next { right: 16px; }
+.pv__count { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); font-size: .9rem; font-weight: 600; color: rgba(255,255,255,.75); }
+.pv--single .pv__nav { display: none; }
+@media (max-width: 720px) {
+  .pv__img { max-width: 100vw; max-height: calc(100dvh - 150px); border-radius: 0; }
+  .pv__nav { top: auto; bottom: 20px; transform: none; width: 48px; height: 48px; }
+  .pv__prev { left: calc(50% - 60px); } .pv__next { right: calc(50% - 60px); }
+  .pv__cap { padding: 0 16px; font-size: .88rem; }
+}
