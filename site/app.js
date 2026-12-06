@@ -21,6 +21,7 @@
 /* ---------- 0. CONFIG ---------- */
 const CONFIG = {
   phones: [
+    { raw: '+73952966771', label: '+7 (3952) 96-67-71' },   // основной городской номер (возвращён 06.12, без подписи)
     { raw: '+79246200022', label: '+7 924 620-00-22' },
     { raw: '+79149266771', label: '+7 914 926-67-71', note: 'WhatsApp, Telegram, MAX' },
   ],
@@ -172,7 +173,7 @@ const CASES_SHOW_META = false;
 // Настоящие отзывы с оценкой 5 ★, самые свежие (2ГИС и Яндекс Карты, ноябрь 2026). По просьбе клиента — только имена.
 // На Яндексе отзывов за 2026 год с текстом нашёлся один — остальные свежие из 2025 и конца 2024.
 // Настоящие отзывы с площадок (собраны 27.11.2026). В каждой четвёрке 3 женщины и 1 мужчина.
-// Сначала видны первые 4, остальные — по кнопке «Показать ещё».
+// На сайте видны только первые 4 отзыва каждой площадки (кнопка «Показать ещё» убрана 06.12).
 const REVIEWS = {
   yandex: [
     { name: 'Ирина', date: 'июль 2026', stars: 5, text: 'Хороший выбор, быстро нашла, что искала, быстро и качественно сшили на заказ 👌' },
@@ -1576,30 +1577,14 @@ function renderReviews(platform) {
   if (num) { num.textContent = rate[0]; num.setAttribute('aria-label', `Средняя оценка ${rate[0]} из 5`); }
   if (cap) cap.textContent = rate[1];
   const list = REVIEWS[platform];
-  let shown = 0;
   const box = $('#review-list');
-  box.innerHTML = '';
-  let more = $('#reviews-more');
-  if (!more) {
-    more = document.createElement('button');
-    more.type = 'button'; more.id = 'reviews-more'; more.className = 'btn btn--glass btn--sm reviews-more';
-    box.after(more);
-  }
-  const step = () => {
-    const part = list.slice(shown, shown + 4);
-    box.insertAdjacentHTML('beforeend', part.map((r, i) => `
+  // показываем только первые 4 отзыва площадки, без кнопки «Показать ещё» (06.12)
+  box.innerHTML = list.slice(0, 4).map((r, i) => `
     <article class="review" style="animation-delay:${i * 70}ms">
       <div class="review__head"><span class="review__name">${esc(r.name)}</span>${stars(r.stars)}</div>
       <span class="review__date">${esc(r.date)}</span> ${sampleMark()}
       <p>${esc(r.text)}</p>
-    </article>`).join(''));
-    shown += part.length;
-    const left = list.length - shown;
-    more.hidden = left <= 0;
-    more.textContent = `Показать ещё отзывы (${left})`;
-  };
-  more.onclick = step;
-  step();
+    </article>`).join('');
 }
 function initReviews() {
   renderReviews('gis');
