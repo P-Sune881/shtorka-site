@@ -2068,3 +2068,10 @@ img[data-zoom]:focus-visible { outline: 3px solid var(--accent, #2E7D74); outlin
   .pv__prev { left: calc(50% - 60px); } .pv__next { right: calc(50% - 60px); }
   .pv__cap { padding: 0 16px; font-size: .88rem; }
 }
+
+/* Подвал: реквизиты ИП (06.12). iPhone превращал номер ОГРНИП в ссылку-телефон, и она становилась крупной и вылезала вправо.
+   Автоопределение номеров выключено (meta format-detection), каждая часть реквизитов переносится целиком, точка-разделитель — между ними */
+.footer__legal { display: flex; flex-wrap: wrap; gap: 2px 0; line-height: 1.5; max-width: 100%; }
+.footer__legal span { white-space: nowrap; }
+.footer__legal span:not(:last-child)::after { content: "·"; margin: 0 .45em; }
+.footer address .footer__legal a { color: inherit; font: inherit; text-decoration: none; pointer-events: none; }
