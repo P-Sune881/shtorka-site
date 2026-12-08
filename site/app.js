@@ -1627,7 +1627,8 @@ function initGifts() {
     const sum = sel === 'custom' ? +$('#cert-sum').value : +sel;
     if (sel === 'custom' && (!sum || sum < 500)) { $('#cert-sum').focus(); $('#cert-sum').setCustomValidity('Минимум 500 ₽'); $('#cert-sum').reportValidity(); return; }
     $('#cert-sum').setCustomValidity('');
-    openLead('gift-cert', { title: `Сертификат на ${rub(sum)}`, lead: 'Подготовим сертификат к вашему визиту. Оформление и оплата — в салоне.', extra: { amount: sum } });
+    // без формы и бота: как в других окнах — выбор мессенджера с готовым сообщением (оно же копируется в буфер обмена)
+    openContact(`Здравствуйте! Хочу подарочный сертификат на ${rub(sum)}. Подскажите, как его оформить?`, `Сертификат на ${rub(sum)}`, 'Сообщение уже готово — выберите мессенджер');
   });
 }
 
